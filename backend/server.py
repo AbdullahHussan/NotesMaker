@@ -22,7 +22,7 @@ from reportlab.lib.units import inch
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, PageBreak
 from reportlab.lib.enums import TA_CENTER, TA_LEFT
 import io
-from emergentintegrations import GoogleGenAI
+from emergentintegrations.llm.chat import LlmChat, UserMessage
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -39,7 +39,6 @@ JWT_EXPIRATION_HOURS = 24
 
 # Gemini Configuration
 EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY')
-gemini_client = GoogleGenAI(api_key=EMERGENT_LLM_KEY)
 
 # Create the main app
 app = FastAPI()
