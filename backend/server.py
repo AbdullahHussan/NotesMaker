@@ -136,7 +136,7 @@ def get_youtube_transcript(video_id: str) -> str:
     try:
         api = YouTubeTranscriptApi()
         transcript = api.fetch(video_id, languages=['en'])
-        full_text = " ".join([item["text"] for item in transcript.captions])
+        full_text = " ".join([snippet.text for snippet in transcript.snippets])
         return full_text
     except Exception as e:
         logger.error(f"Error retrieving transcript: {str(e)}")
@@ -144,7 +144,7 @@ def get_youtube_transcript(video_id: str) -> str:
         try:
             api = YouTubeTranscriptApi()
             transcript = api.fetch(video_id)
-            full_text = " ".join([item["text"] for item in transcript.captions])
+            full_text = " ".join([snippet.text for snippet in transcript.snippets])
             return full_text
         except Exception as e2:
             logger.error(f"Error retrieving transcript with any language: {str(e2)}")
