@@ -134,21 +134,23 @@ def extract_video_id(youtube_url: str) -> str:
 
 def get_youtube_transcript(video_id: str) -> str:
     try:
-        transcript_list = YouTubeTranscriptApi.list_transcripts(video_id)
-        try:
-            transcript = transcript_list.find_transcript(['en'])
-        except:
-            transcript = list(transcript_list)[0]
-        
-        transcript_data = transcript.fetch()
+        # Use the correct API - get transcript directly
+        transcript_data = YouTubeTranscriptApi.get_transcript(video_id, languages=['en'])
         full_text = " ".join([item["text"] for item in transcript_data])
         return full_text
     except Exception as e:
         logger.error(f"Error retrieving transcript: {str(e)}")
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Unable to retrieve transcript. Video may not have captions or may be unavailable."
-        )
+        # Try with any available language if English fails
+        try:
+            transcript_data = YouTubeTranscriptApi.get_transcript(video_id)
+            full_text = " ".join([item["text"] for item in transcript_data])
+            return full_text
+        except Exception as e2:
+            logger.error(f"Error retrieving transcript with any language: {str(e2)}")
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Unable to retrieve transcript. Video may not have captions or may be unavailable."
+            )
 
 def generate_qa_with_gemini(transcript: str, num_questions: int) -> List[dict]:
     try:
