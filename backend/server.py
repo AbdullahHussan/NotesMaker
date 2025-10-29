@@ -173,7 +173,7 @@ Ensure questions are specific, answerable from the transcript, and cover diverse
             api_key=EMERGENT_LLM_KEY,
             session_id="qa_generation",
             system_message="You are an expert at analyzing video transcripts and creating educational Q&A content."
-        ).with_model("gemini", "gemini-2.0-flash-exp")
+        ).with_model("gemini", "gemini-2.0-flash")
 
         messages = await llm_chat.get_messages()
         await llm_chat._add_user_message(messages, UserMessage(text=prompt))
