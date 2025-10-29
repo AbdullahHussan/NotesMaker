@@ -153,7 +153,7 @@ def get_youtube_transcript(video_id: str) -> str:
                 detail="Unable to retrieve transcript. Video may not have captions or may be unavailable."
             )
 
-def generate_qa_with_gemini(transcript: str, num_questions: int) -> List[dict]:
+async def generate_qa_with_gemini(transcript: str, num_questions: int) -> List[dict]:
     try:
         prompt = f"""Analyze the following video transcript and generate exactly {num_questions} important question-answer pairs that capture the key information and concepts discussed.
 
@@ -175,10 +175,9 @@ Ensure questions are specific, answerable from the transcript, and cover diverse
             system_message="You are an expert at analyzing video transcripts and creating educational Q&A content."
         ).with_model("gemini", "gemini-2.0-flash-exp")
 
-        import asyncio
-        messages = asyncio.run(llm_chat.get_messages())
-        asyncio.run(llm_chat._add_user_message(messages, UserMessage(text=prompt)))
-        response = asyncio.run(llm_chat._execute_completion(messages))
+        messages = await llm_chat.get_messages()
+        await llm_chat._add_user_message(messages, UserMessage(text=prompt))
+        response = await llm_chat._execute_completion(messages)
         
         response_text = response.choices[0].message.content
         json_start = response_text.find("{")
