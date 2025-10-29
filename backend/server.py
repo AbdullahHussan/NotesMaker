@@ -272,7 +272,7 @@ async def generate_notes(request: GenerateNotesRequest, user_id: str = Depends(g
     try:
         video_id = extract_video_id(request.youtube_url)
         transcript = get_youtube_transcript(video_id)
-        qa_pairs = generate_qa_with_gemini(transcript, request.num_questions)
+        qa_pairs = await generate_qa_with_gemini(transcript, request.num_questions)
         
         note = Note(
             user_id=user_id,
